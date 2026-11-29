@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Mario Valle">
+<title>Affinity-Quiz · Auswählen & Verschieben</title>
+<style>
+:root{--g:#1f5c3a;--g2:#2f7d4f;--o:#e8710a;--bg:#f4f1e8;--ok:#1e7d36;--no:#b3261e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:linear-gradient(160deg,#143d27,#2f7d4f 60%,#e8a33d);min-height:100vh;min-height:100dvh;display:flex;justify-content:center;align-items:flex-start;padding:18px;color:#1d1d1b;-webkit-text-size-adjust:100%}
+main{background:#fff;width:100%;max-width:760px;border-radius:18px;box-shadow:0 14px 44px rgba(0,0,0,.35);padding:24px}
+section{display:none}section.on{display:block}
+h1{font-size:1.7rem;color:var(--g);text-align:center}
+.sub{text-align:center;color:#666;margin:4px 0 16px}
+.hero{display:block;margin:0 auto 14px;height:120px}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+.chips span{border:1px solid #f0c08e;background:#fff4e8;color:#a34d00;border-radius:30px;padding:5px 12px;font-weight:600;font-size:.9rem}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input{width:100%;font:inherit;padding:11px 12px;border:2px solid #ccd6cd;border-radius:10px}
+input:focus{outline:none;border-color:var(--g2)}
+button{font:inherit;cursor:pointer}
+.primary{width:100%;margin-top:18px;background:var(--o);color:#fff;border:0;border-radius:10px;padding:13px;font-weight:700;font-size:1.05rem}
+.error{color:var(--no);font-weight:600;min-height:1.4em;margin-top:8px;text-align:center}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+#timer{font-size:1.5rem;font-weight:800;color:#fff;background:var(--g);border-radius:10px;padding:5px 14px;font-variant-numeric:tabular-nums}
+#timer.warn{background:var(--o)}#timer.last{background:var(--no)}
+.bar{height:8px;background:#e5e9e3;border-radius:8px;overflow:hidden;margin-bottom:16px}.bar i{display:block;height:100%;background:var(--g2);width:0}
+#qimg{display:block;max-height:90px;max-width:100%;margin:0 auto 12px}
+#qtext{font-size:1.2rem;font-weight:700;margin-bottom:14px;line-height:1.35}
+.ans{display:block;width:100%;text-align:left;background:#fff;border:2px solid #d4ddd5;border-radius:12px;padding:13px 15px;margin-bottom:10px;font-size:1.05rem;color:#1d1d1b;min-height:52px}
+.ans:disabled{cursor:default}
+.ans.right{border-color:var(--ok);background:#e5f5e8;font-weight:700}
+.ans.wrong{border-color:var(--no);background:#fdeceb}
+#fb{display:none;border-radius:12px;padding:12px 15px;margin-top:6px;line-height:1.45}
+#fb.ok{display:block;background:#e5f5e8;border-left:6px solid var(--ok)}
+#fb.no{display:block;background:#fdeceb;border-left:6px solid var(--no)}
+#score{font-size:3rem;font-weight:800;color:var(--g);text-align:center}
+#msg{text-align:center;font-size:1.15rem;margin:4px 0 14px}
+#code{display:none;text-align:center;border:3px dashed var(--o);border-radius:14px;padding:14px;margin-bottom:16px;background:#fff8ef}
+#code b{display:block;font-size:2rem;letter-spacing:3px;color:var(--o)}
+.item{border:1px solid #dde3dc;border-left:6px solid var(--ok);border-radius:10px;padding:10px 12px;margin-bottom:8px;line-height:1.4}
+.item.f{border-left-color:var(--no)}
+.item small{display:block;color:#555;margin-top:3px}
+footer{text-align:center;color:#888;font-size:.8rem;margin-top:16px}
+#stamp{text-align:center;color:#555;font-size:.85rem;margin-bottom:12px}
+@media (max-width:520px){body{padding:10px}main{padding:18px 16px}h1{font-size:1.45rem}#qtext{font-size:1.1rem}}
+</style>
+</head>
+<body>
+<main>
+<section id="start" class="on">
+<h1>Affinity-Quiz</h1>
+<p class="sub">Auswählen, Verschieben, Speichern und Exportieren in Affinity</p>
+<div class="chips"><span>⏱ 3 Minuten</span><span>❓ 6 Fragen</span><span>📱 allein</span></div>
+<label for="n1">Ihr Vorname</label>
+<input id="n1" autocomplete="off" placeholder="Vorname" enterkeyhint="go">
+<button class="primary" id="go">Quiz starten</button>
+<p class="error" id="err" role="alert"></p>
+</section>
+<section id="quiz">
+<div class="top"><strong id="qnr"></strong><span id="timer">3:00</span></div>
+<div class="bar"><i id="prog"></i></div>
+<p id="qtext"></p>
+<div id="answers"></div>
+<div id="fb" role="status"></div>
+<button class="primary" id="next" style="display:none">Weiter →</button>
+</section>
+<section id="end">
+<h1 id="who"></h1>
+<p id="score"></p>
+<p id="stamp"></p>
+<p id="msg"></p>
+<div id="code">Ihr Code-Wort:<b></b>Zeigen Sie diesen Bildschirm Ihrer Lehrperson.</div>
+<div id="review"></div>
+</section>
+<footer>© Mario Valle · AIM · Affinity-Grundlagen</footer>
+</main>
+<script>
+"use strict";
+const DAUER = 3 * 60;
+const CODEWORT = "KIWI-CHEF";
+const BESTEHEN = 5;
+const FRAGEN = [
+{q:"Welches Werkzeug markiert die runde Karottenscheibe am schnellsten?",
+a:["Auswahlrahmen - Ellipse","Auswahlrahmen - Rechteck","Verschieben-Werkzeug"],
+e:"Runde Formen wählen Sie mit dem Auswahlrahmen - Ellipse aus: einfach rundherum aufziehen."},
+{q:"Die Birne hat eine eigene Form. Mit welchem Werkzeug fahren Sie den Umriss selbst nach?",
+a:["Freihandauswahl","Auswahlrahmen - Ellipse","Verschieben-Werkzeug"],
+e:"Mit der Freihandauswahl fahren Sie den Umriss bei gedrückter Maustaste selbst nach."},
+{q:"Sie haben die Blätter ausgewählt und Strg+C gedrückt. Was passiert bei Strg+V?",
+a:["Die Blätter werden als neue Ebene eingefügt","Die Datei wird gespeichert","Die Auswahl wird aufgehoben"],
+e:"Strg+V fügt die kopierten Blätter als neue Ebene ein. Mit Strg+D heben Sie danach die Auswahl auf."},
+{q:"Sie haben ein Teil eingefügt und wollen das nächste auswählen. Was klicken Sie zuerst im Ebenen-Fenster an?",
+a:["Die Originalebene mit dem Gemüse","Die gerade eingefügte Ebene","Die oberste Ebene, egal welche"],
+e:"Ein Teil kann nur aus der Ebene kopiert werden, auf der es liegt – also aus der Originalebene."},
+{q:"Sie wollen später weiterarbeiten und alle Ebenen behalten. Welche Datei speichern Sie?",
+a:["Die Arbeitsdatei (.af)","Eine PNG-Datei","Eine JPG-Datei"],
+e:"Nur die Arbeitsdatei (.af) behält die Ebenen. PNG und JPG sind fertige Bilddateien."},
+{q:"Wie erstellen Sie aus Ihrem fertigen Bild eine PNG-Datei?",
+a:["Datei → Exportieren → PNG","Datei → Speichern","Strg+C und Strg+V"],
+e:"„Speichern“ sichert die Arbeitsdatei. Eine Bilddatei entsteht über „Exportieren“."}
+];
+const $ = id => document.getElementById(id);
+const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const KEY = "gemuesequiz_lue05";
+const store = {
+save(){ try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} },
+load(){ try { return JSON.parse(sessionStorage.getItem(KEY)); } catch(e){ return null; } }
+};
+let S = null, tick = null;
+function show(id){ document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === id)); window.scrollTo(0,0); }
+function start(){
+const n1 = $("n1").value.trim();
+if (!n1) { $("err").textContent = "Bitte geben Sie Ihren Vornamen ein."; return; }
+S = { names: [n1], end: Date.now() + DAUER * 1000, i: 0, done: false,
+order: mix(FRAGEN.map((_, i) => i)), opts: FRAGEN.map(f => mix(f.a.map((_, i) => i))), pick: {} };
+store.save(); run();
+}
+function run(){
+if (S.done) return finish();
+show("quiz"); question(); clearInterval(tick); tick = setInterval(clock, 250); clock();
+}
+function clock(){
+const s = Math.max(0, Math.ceil((S.end - Date.now()) / 1000));
+const t = $("timer");
+t.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+t.classList.toggle("warn", s <= 60 && s > 30); t.classList.toggle("last", s <= 30);
+if (s === 0) finish();
+}
+function question(){
+const qi = S.order[S.i], f = FRAGEN[qi];
+$("qnr").textContent = "Frage " + (S.i + 1) + " von " + FRAGEN.length;
+$("prog").style.width = (S.i / FRAGEN.length * 100) + "%";
+$("qtext").textContent = f.q;
+$("fb").className = ""; $("next").style.display = "none";
+const box = $("answers"); box.innerHTML = "";
+S.opts[qi].forEach(oi => {
+const b = document.createElement("button");
+b.className = "ans"; b.textContent = f.a[oi]; b.dataset.o = oi;
+b.onclick = () => { if (S.pick[qi] === undefined) { S.pick[qi] = oi; store.save(); feedback(qi); } };
+box.appendChild(b);
+});
+if (S.pick[qi] !== undefined) feedback(qi);
+}
+function feedback(qi){
+const p = S.pick[qi], ok = p === 0;
+document.querySelectorAll(".ans").forEach(b => {
+const o = Number(b.dataset.o); b.disabled = true;
+if (o === 0) { b.classList.add("right"); b.textContent = "✔ " + FRAGEN[qi].a[o]; }
+else if (o === p) { b.classList.add("wrong"); b.textContent = "✘ " + FRAGEN[qi].a[o]; }
+});
+$("fb").className = ok ? "ok" : "no";
+$("fb").textContent = (ok ? "Richtig! " : "Noch nicht ganz. ") + FRAGEN[qi].e;
+$("next").textContent = S.i === FRAGEN.length - 1 ? "Ergebnis anzeigen →" : "Weiter →";
+$("next").style.display = "block";
+}
+function next(){
+if (S.i < FRAGEN.length - 1) { S.i++; store.save(); question(); }
+else finish();
+}
+function finish(){
+clearInterval(tick); S.done = true; store.save(); show("end");
+const n = Object.values(S.pick).filter(p => p === 0).length;
+$("who").textContent = S.names.join(" & ");
+if (!S.at) { S.at = Date.now(); store.save(); }
+$("stamp").textContent = "Abgeschlossen am " + new Date(S.at).toLocaleString("de-AT", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}) + " Uhr";
+$("score").textContent = n + " / " + FRAGEN.length;
+$("msg").textContent = n >= BESTEHEN ? "Stark! Sie sind bereit für den Schneemann."
+: n >= 4 ? "Gut gemacht! Lesen Sie unten kurz nach, was noch offen ist."
+: "Lesen Sie die Erklärungen durch und nutzen Sie beim Üben das Merkblatt.";
+$("code").style.display = n >= BESTEHEN ? "block" : "none";
+$("code").querySelector("b").textContent = CODEWORT;
+const r = $("review"); r.innerHTML = "";
+S.order.forEach((qi, k) => {
+const f = FRAGEN[qi], ok = S.pick[qi] === 0, d = document.createElement("div");
+d.className = "item" + (ok ? "" : " f");
+const t = document.createElement("div"); t.textContent = (ok ? "✔ " : "✘ ") + (k + 1) + ". " + f.q;
+const s = document.createElement("small");
+s.textContent = "Richtig: " + f.a[0] + " – " + f.e + (S.pick[qi] === undefined ? " (nicht beantwortet)" : "");
+d.append(t, s); r.appendChild(d);
+});
+}
+$("go").onclick = start;
+$("next").onclick = next;
+$("n1").addEventListener("keydown", e => { if (e.key === "Enter") start(); });
+const saved = store.load();
+if (saved && saved.order) { S = saved; run(); }
+</script>
+</body>
+</html>
